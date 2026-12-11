@@ -76,14 +76,7 @@ def hero_markup(fx):
               '<button type="button" data-th="newyear">Новий рік</button><button type="button" data-th="auto">Авто</button></div>')
     return ('<header class="hx" id="hero">'
             '<div class="hx-bg" aria-hidden="true"><i class="hx-glow"></i>'
-            '<div class="hx-rib"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs>'
-            '<linearGradient id="rg1" x1="0" x2="1"><stop offset="0" stop-color="var(--r1)" stop-opacity="0"/><stop offset=".5" stop-color="var(--r1)" stop-opacity=".55"/><stop offset="1" stop-color="var(--r1)" stop-opacity="0"/></linearGradient>'
-            '<linearGradient id="rg2" x1="0" x2="1"><stop offset="0" stop-color="var(--r2)" stop-opacity="0"/><stop offset=".45" stop-color="var(--r2)" stop-opacity=".4"/><stop offset="1" stop-color="var(--r2)" stop-opacity="0"/></linearGradient></defs>'
-            '<path class="r1" d="M-100 520C200 330 520 300 820 420S1380 560 1700 300" fill="none" stroke="url(#rg1)" stroke-width="2"/>'
-            '<path class="r1" d="M-100 560C220 380 540 350 830 460S1390 600 1700 350" fill="none" stroke="url(#rg1)" stroke-width="1.2"/>'
-            '<path class="r2" d="M-100 260C300 420 640 520 960 430S1450 180 1700 220" fill="none" stroke="url(#rg2)" stroke-width="1.6"/>'
-            '<path class="r2" d="M-100 300C320 460 660 560 980 470S1460 220 1700 262" fill="none" stroke="url(#rg2)" stroke-width="1"/>'
-            '</svg></div>' + fx + '</div>'
+            + fx + '</div>'
             '<div class="hx-scene" id="stage">'
             + objs_back +
             '<h1 class="hx-word"><span class="sr">Уманьпиво: пиво, сидр і лимонад з Умані</span><span class="w" aria-hidden="true">' + letters + '</span></h1>'

@@ -10,8 +10,16 @@ html[data-theme=newyear] .hx{--hxbg:linear-gradient(180deg,#03050c 0%,#0b1226 32
 .hx-bg>*{position:absolute;pointer-events:none}
 .hx-glow{inset:0;background:radial-gradient(60% 42% at 50% 64%,var(--hxg),transparent 70%),radial-gradient(40% 30% at 50% 100%,rgba(255,236,190,.35),transparent 70%)}
 .hx-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,3,1,.55) 0,transparent 22%,transparent 80%,rgba(6,3,1,.12) 100%)}
-.hx-rib{left:-6%;top:6%;width:112%;height:88%}
-.hx-rib svg{display:block;width:100%;height:100%}
+/* winter and New Year: a rendered night over the brewery (source/props/render/scene.py) instead of a gradient */
+html[data-theme=winter] .hx-bg{background:#05080f url(hero/bg-winter.webp) 62% 100%/cover no-repeat}
+html[data-theme=newyear] .hx-bg{background:#05080f url(hero/bg-newyear.webp) 62% 100%/cover no-repeat}
+html[data-theme=winter] .hx-glow,html[data-theme=newyear] .hx-glow{display:none}
+html[data-theme=winter] .hx .fx-stars{display:block}
+.hx .fx-stars i{position:absolute}
+@media (max-width:640px){
+  html[data-theme=winter] .hx-bg{background-image:url(hero/bg-winter-m.webp);background-position:50% 100%}
+  html[data-theme=newyear] .hx-bg{background-image:url(hero/bg-newyear-m.webp);background-position:50% 100%}
+}
 .hx .fx{position:absolute;inset:0;overflow:hidden;--th:6%;--lh:62%}
 /* particles: keyframes without CSS variables, so the browser can run them off the main thread */
 .hx .fx-snow i{animation-name:hxsA}.hx .fx-snow i:nth-child(2n){animation-name:hxsB}.hx .fx-snow i:nth-child(3n){animation-name:hxsC}
