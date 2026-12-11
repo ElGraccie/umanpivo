@@ -216,6 +216,9 @@ if(document.body)start();else document.addEventListener('DOMContentLoaded',start
 
 dest = sys.argv[sys.argv.index('--clean') + 1] if CLEAN else f'{OUT}/index.html'
 os.makedirs(os.path.dirname(os.path.abspath(dest)), exist_ok=True)
+# ------------------------------------------------------------------ v2 (Dec 2026): speed, new hero, short catalogue, BeerBox dialog
+import v2
+s = v2.apply(s, os.path.dirname(os.path.abspath(dest)), leaves() + petals() + snow() + fireflies() + st_html + fw_html)
 open(dest, 'w', encoding='utf-8').write(s)
 # ------------------------------------------------------------------ 404 page (GitHub Pages serves 404.html for any missing address)
 page = open(f'{SRC}/404.html', encoding='utf-8').read()

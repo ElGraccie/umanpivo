@@ -1,0 +1,255 @@
+"""Second pass over the assembled page (Dec 2026):
+1. speed: product photos leave the HTML for img/*.webp files, glass blur only where it is worth it;
+2. a new hero: one huge wordmark with real bottles and rendered props floating around it, seasons kept;
+3. the catalogue shows 8 cards per section with a «show more» button;
+4. BeerBox becomes a short teaser and the builder opens in an animated dialog.
+Called from build_site.py right before the page is written."""
+import json, os, re, base64, shutil
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = f'{HERE}/src'
+PROPS = f'{HERE}/props'          # hero pictures: props (rendered, source/r3d/objects.py) and real bottles
+
+
+def _rep(s, old, new, count=1):
+    assert s.count(old) == count, (old[:80], s.count(old))
+    return s.replace(old, new)
+
+
+def _cut(s, start, end):
+    """remove s[start .. end] inclusive of both markers; returns (s_without, removed)"""
+    a = s.index(start)
+    b = s.index(end, a) + len(end)
+    return s[:a] + s[b:], s[a:b]
+
+
+# ------------------------------------------------------------------ 1. photos out of the HTML
+def externalize(s, outdir):
+    m = re.search(r'window\.__IMG=(\{.*?\});', s, re.S)
+    data = json.loads(m.group(1))
+    os.makedirs(f'{outdir}/img', exist_ok=True)
+    paths = {}
+    for k, v in data.items():
+        head, b64 = v.split(',', 1)
+        ext = 'webp' if 'webp' in head else ('png' if 'png' in head else 'jpg')
+        fn = f'img/{k}.{ext}'
+        with open(f'{outdir}/{fn}', 'wb') as f:
+            f.write(base64.b64decode(b64))
+        paths[k] = fn
+    s = s[:m.start(1)] + json.dumps(paths, separators=(',', ':')) + s[m.end(1):]
+    # the lazy data:URL -> blob converter is no longer needed
+    a = s.index("(function(){try{Object.keys(IMG).forEach(function(k){var s=IMG[k],v;Object.defineProperty(")
+    b = s.index('})();', a) + 5
+    s = s[:a] + s[b:]
+    return s, len(paths)
+
+
+PERF_CSS = r"""
+/* ---------- speed: backdrop blur only on the bar and the overlays (cart, 18+, BeerBox dialog) ---------- */
+.badge{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.92)}
+.tabs .tab{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.84)}
+.dlv,.fbar{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.8)}
+.pan{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.05))}
+.bar{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+/* off-screen sections skip layout and paint until they come near */
+#about,#visit,footer{content-visibility:auto;contain-intrinsic-size:auto 800px}
+"""
+
+
+# ------------------------------------------------------------------ 2. hero
+def hero_markup(fx):
+    letters = ''.join('<span style="--i:%d">%s</span>' % (i, ch) for i, ch in enumerate('УМАНЬ')) + \
+              '<span class="w2">' + ''.join('<span style="--i:%d">%s</span>' % (i + 5, ch) for i, ch in enumerate('ПИВО')) + '</span>'
+    def obj(cls, src, alt, d, w, h):
+        return ('<div class="ob %s" data-d="%s"><div class="ob-f"><img src="hero/%s" alt="%s" width="%d" height="%d" decoding="async" draggable="false"></div></div>'
+                % (cls, d, src, alt, w, h))
+    O = PROPS_META
+    objs_back = ''
+    objs_front = (obj('o-hop', 'hop.webp', '', 26, *O['hop.webp'])
+                  + obj('o-bot', 'lager.webp', 'Waissburg Lager', 34, *O['lager.webp'])
+                  + obj('o-cap', 'cap.webp', '', 42, *O['cap.webp'])
+                  + obj('o-gla', 'glass.webp', 'Келих світлого пива', 30, *O['glass.webp'])
+                  + obj('o-ope', 'opener.webp', '', 46, *O['opener.webp']))
+    themes = ('<div class="hx-th" role="group" aria-label="Тема оформлення">'
+              '<button type="button" data-th="spring">Весна</button><button type="button" data-th="classic">Літо</button>'
+              '<button type="button" data-th="autumn">Осінь</button><button type="button" data-th="winter">Зима</button>'
+              '<button type="button" data-th="newyear">Новий рік</button><button type="button" data-th="auto">Авто</button></div>')
+    return ('<header class="hx" id="hero">'
+            '<div class="hx-bg" aria-hidden="true"><i class="hx-glow"></i>'
+            '<div class="hx-rib"><svg viewBox="0 0 1600 900" preserveAspectRatio="none"><defs>'
+            '<linearGradient id="rg1" x1="0" x2="1"><stop offset="0" stop-color="var(--r1)" stop-opacity="0"/><stop offset=".5" stop-color="var(--r1)" stop-opacity=".55"/><stop offset="1" stop-color="var(--r1)" stop-opacity="0"/></linearGradient>'
+            '<linearGradient id="rg2" x1="0" x2="1"><stop offset="0" stop-color="var(--r2)" stop-opacity="0"/><stop offset=".45" stop-color="var(--r2)" stop-opacity=".4"/><stop offset="1" stop-color="var(--r2)" stop-opacity="0"/></linearGradient></defs>'
+            '<path class="r1" d="M-100 520C200 330 520 300 820 420S1380 560 1700 300" fill="none" stroke="url(#rg1)" stroke-width="2"/>'
+            '<path class="r1" d="M-100 560C220 380 540 350 830 460S1390 600 1700 350" fill="none" stroke="url(#rg1)" stroke-width="1.2"/>'
+            '<path class="r2" d="M-100 260C300 420 640 520 960 430S1450 180 1700 220" fill="none" stroke="url(#rg2)" stroke-width="1.6"/>'
+            '<path class="r2" d="M-100 300C320 460 660 560 980 470S1460 220 1700 262" fill="none" stroke="url(#rg2)" stroke-width="1"/>'
+            '</svg></div>' + fx + '</div>'
+            '<div class="hx-scene" id="stage">'
+            + objs_back +
+            '<h1 class="hx-word"><span class="sr">Уманьпиво: пиво, сидр і лимонад з Умані</span><span class="w" aria-hidden="true">' + letters + '</span></h1>'
+            + objs_front +
+            '</div>'
+            '<div class="hx-ui">'
+            '<p class="hx-kick" id="kick"><span>Пивоварня з Умані · з 1878 року</span></p>'
+            '<div class="hx-mid"><p class="hx-sub">Пиво, сидр і лимонад, які варять і розливають в Умані</p>'
+            '<div class="hx-cta"><a class="btn fill" href="#catalog">До каталогу</a><a class="btn hx-ghost" href="#beerbox" data-bb-open>Зібрати BeerBox</a></div></div>'
+            '<a class="hx-down" href="#lineup"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></i><span>Гортайте. Смакуйте.</span></a>'
+            + themes +
+            '</div>'
+            '</header>')
+
+
+HERO_JS = r"""(function(){
+  var D=document.documentElement,hero=document.getElementById('hero');if(!hero)return;
+  var LS={get:function(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  var N={spring:'Весна',classic:'Літо',autumn:'Осінь',winter:'Зима',newyear:'Новий рік'};
+  function kyivDate(){var z=['Europe/Kyiv','Europe/Kiev'],i,o;for(i=0;i<z.length;i++){try{o={};new Intl.DateTimeFormat('en-US',{timeZone:z[i],year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).forEach(function(p){if(p.type!=='literal')o[p.type]=+p.value});if(o.year&&o.month&&o.day)return o}catch(e){}}var n=new Date();return {year:n.getFullYear(),month:n.getMonth()+1,day:n.getDate()}}
+  function autoTheme(){var k=kyivDate(),m=k.month,x=k.day;if((m===12&&x>=30)||(m===1&&x<=5))return 'newyear';if(m===12||m===1||m===2)return 'winter';if(m>=9&&m<=11)return 'autumn';if(m>=3&&m<=5)return 'spring';return 'classic'}
+  var pref=LS.get('up-theme2','auto');if(pref!=='auto'&&!N[pref])pref='auto';
+  var btns=[].slice.call(hero.querySelectorAll('[data-th]'));
+  function kick(t){var k=document.querySelector('#kick span'),kd=kyivDate();if(k)k.textContent=t==='newyear'?'З Новим '+(kd.month>=7?kd.year+1:kd.year)+' роком!':'Пивоварня з Умані · з 1878 року'}
+  function apply(p,first){pref=p;if(!first)LS.set('up-theme2',p);var t=p==='auto'?autoTheme():p;D.setAttribute('data-theme',t);kick(t);
+    btns.forEach(function(b){var v=b.getAttribute('data-th');b.setAttribute('aria-pressed',String(v===pref));if(v==='auto')b.title='За датою (Київ), зараз: '+N[autoTheme()]})}
+  btns.forEach(function(b){b.addEventListener('click',function(){apply(b.getAttribute('data-th'))})});
+  apply(pref,true);
+  setInterval(function(){if(pref==='auto'&&!document.hidden&&D.getAttribute('data-theme')!==autoTheme())apply('auto',true)},60000);
+  /* light mode for reduced motion, data saver and weak devices */
+  var c=navigator.connection||{},lite=!!((window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2));
+  D.setAttribute('data-fx',lite?'lite':'full');
+  /* pointer parallax: one rAF loop, transforms only, stops when settled */
+  var L=[].map.call(hero.querySelectorAll('[data-d]'),function(el){return{el:el,d:parseFloat(el.getAttribute('data-d'))||0}});
+  var tx=0,ty=0,cx=0,cy=0,raf=0,seen=true;
+  function step(){cx+=(tx-cx)*.12;cy+=(ty-cy)*.12;if(Math.abs(tx-cx)<.002)cx=tx;if(Math.abs(ty-cy)<.002)cy=ty;
+    for(var i=0;i<L.length;i++)L[i].el.style.transform='translate3d('+(-cx*L[i].d).toFixed(1)+'px,'+(-cy*L[i].d*.6).toFixed(1)+'px,0)';
+    raf=(cx!==tx||cy!==ty)?requestAnimationFrame(step):0}
+  if(!lite&&window.matchMedia&&matchMedia('(pointer:fine)').matches){
+    hero.addEventListener('pointermove',function(e){if(!seen)return;var r=hero.getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5)*2;ty=((e.clientY-r.top)/r.height-.5)*2;if(!raf)raf=requestAnimationFrame(step)},{passive:true});
+    hero.addEventListener('pointerleave',function(){tx=ty=0;if(!raf)raf=requestAnimationFrame(step)});
+  }
+  /* pause the loops while the hero is off screen or the tab is hidden */
+  function pause(){hero.classList.toggle('off',!seen||document.hidden)}
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){seen=es[0].isIntersecting;pause()},{threshold:0}).observe(hero);
+  document.addEventListener('visibilitychange',pause);
+  function size(){hero.style.setProperty('--H',hero.offsetHeight+'px')}
+  size();if(window.ResizeObserver)new ResizeObserver(size).observe(hero);else addEventListener('resize',size);
+  /* entrance runs once, after the 18+ answer if the gate is up */
+  function go(){hero.classList.add('in')}
+  if(D.classList.contains('adult'))requestAnimationFrame(function(){requestAnimationFrame(go)});
+  else new MutationObserver(function(m,o){if(D.classList.contains('adult')){o.disconnect();go()}}).observe(D,{attributes:true,attributeFilter:['class']});
+})();"""
+
+PROPS_META = {}
+
+
+def webp_size(path):
+    """width, height of a WebP file without Pillow (VP8X, VP8L and VP8 headers)"""
+    b = open(path, 'rb').read(40)
+    kind = b[12:16]
+    if kind == b'VP8X':
+        return 1 + int.from_bytes(b[24:27], 'little'), 1 + int.from_bytes(b[27:30], 'little')
+    if kind == b'VP8L':
+        v = int.from_bytes(b[21:25], 'little')
+        return 1 + (v & 0x3FFF), 1 + ((v >> 14) & 0x3FFF)
+    return int.from_bytes(b[26:28], 'little') & 0x3FFF, int.from_bytes(b[28:30], 'little') & 0x3FFF
+
+
+def hero(s, outdir, fx_html):
+    global PROPS_META
+    os.makedirs(f'{outdir}/hero', exist_ok=True)
+    for fn in sorted(os.listdir(PROPS)):
+        if fn.endswith('.webp'):
+            if os.path.abspath(f'{PROPS}/{fn}') != os.path.abspath(f'{outdir}/hero/{fn}'):
+                shutil.copyfile(f'{PROPS}/{fn}', f'{outdir}/hero/{fn}')
+            PROPS_META[fn] = webp_size(f'{PROPS}/{fn}')
+    a = s.index('<header class="hero" id="hero">')
+    b = s.index('</script>', s.index('</header>', a)) + len('</script>')
+    s = s[:a] + hero_markup(fx_html) + '\n<script>' + HERO_JS + '</script>' + s[b:]
+    # the old bottle stage is gone: its builder must not run
+    s = _rep(s, "var s=$('#stage'),html='';", "var s=null,html='';return;")
+    # the big glyphs need the heavy weights
+    s = _rep(s, 'family=Geologica:wght@400;500;600;700&', 'family=Geologica:wght@400;500;600;700;800&')
+    s = _rep(s, '<a href="#beerbox">BeerBox</a>', '<a href="#beerbox" data-bb-open>BeerBox</a>')
+    # preload the two biggest hero pictures
+    s = _rep(s, '<link rel="preconnect" href="https://fonts.googleapis.com">',
+             '<link rel="preload" as="image" href="hero/lager.webp"><link rel="preload" as="image" href="hero/glass.webp">\n<link rel="preconnect" href="https://fonts.googleapis.com">')
+    return s
+
+
+# ------------------------------------------------------------------ 3. catalogue: 8 cards, then «show more»
+def catalogue(s):
+    s = _rep(s, '<div class="grid" id="grid"></div>',
+             '<div class="grid" id="grid"></div>\n    <div class="more" id="moreW" hidden><button class="btn" id="more" type="button"></button></div>')
+    s = _rep(s, "  $('#grid').innerHTML=list.map(card).join('');",
+             "  var key=[st.mode,st.cat,st.color,st.vol,st.grp,st.sort].join('|');if(key!==st.key){st.key=key;st.all=false}\n"
+             "  var lim=(q||st.all)?list.length:8,rest=list.length-lim;\n"
+             "  $('#grid').innerHTML=list.slice(0,lim).map(card).join('');\n"
+             "  $('#moreW').hidden=rest<=0;if(rest>0)$('#more').textContent='Показати ще '+rest;")
+    s = _rep(s, "$('#sort').addEventListener('change',function(e){st.sort=e.target.value;render()});",
+             "$('#sort').addEventListener('change',function(e){st.sort=e.target.value;render()});\n"
+             "$('#more').addEventListener('click',function(){var n=$('#grid').children.length;st.all=true;render();var c=$('#grid').children[n];if(c){var b=c.querySelector('button,a');if(b)b.focus({preventScroll:true})}});")
+    return s
+
+
+# ------------------------------------------------------------------ 4. BeerBox: teaser + dialog
+def beerbox(s):
+    a = s.index('<section class="deep" id="beerbox">')
+    b = s.index('</section>', a) + len('</section>')
+    old = s[a:b]
+    inner = old[old.index('<div class="sec-h">'):old.rindex('</div>\n</section>')]
+    teaser = ('<section class="deep bbz" id="beerbox">\n  <div class="wrap bbz-in">\n'
+              '    <div class="bbz-t"><h2>Свій BeerBox</h2><p>Коробка на 6 або 12 пляшок по 0,5 л: пиво, сидр і лимонад на ваш смак. За повну коробку знижка 10%.</p>\n'
+              '      <div class="bbz-b"><button class="btn fill" type="button" data-bb-open="6">Зібрати на 6</button><button class="btn hx-ghost" type="button" data-bb-open="12">Зібрати на 12</button></div></div>\n'
+              '    <button class="bbz-art" type="button" data-bb-open aria-label="Відкрити конструктор BeerBox"><span class="bbz-glow"></span><span class="bbz-bt" id="bbzBt"></span><img id="bbzBox" alt="" decoding="async" loading="lazy"></button>\n'
+              '  </div>\n</section>')
+    s = s[:a] + teaser + s[b:]
+    dialog = ('<div class="bbm" id="bbm" role="dialog" aria-modal="true" aria-labelledby="bbmT" aria-hidden="true">\n'
+              '<div class="bbm-veil" data-bb-close></div>\n'
+              '<div class="bbm-p deep" id="bbmP"><div class="bbm-lid" aria-hidden="true"></div><button class="iconbtn bbm-x" type="button" data-bb-close aria-label="Закрити конструктор">×</button>\n'
+              + inner.replace('<h2>Свій BeerBox</h2>', '<h2 id="bbmT">Свій BeerBox</h2>') +
+              '</div>\n</div>\n')
+    s = _rep(s, '<!-- cart -->', dialog + '<!-- cart -->')
+    js = r"""
+/* ---------------- BeerBox dialog ---------------- */
+(function(){
+  var m=$('#bbm'),p=$('#bbmP'),last=null,open=false;
+  var tb=$('#bbzBox');if(tb&&IMG[BOXIMG[6]])tb.src=IMG[BOXIMG[6]];
+  var bt=$('#bbzBt');if(bt){var pick=['Waissburg Lager','Медове','Уманський лимонад класичний','Festolino Фраголіно','Waissburg Blanche'].map(function(n){return find(n,'0,5')||find(n)}).filter(function(x){return x&&IMG[x.ph]});
+    bt.innerHTML=pick.slice(0,5).map(function(x,i){return '<img src="'+IMG[x.ph]+'" alt="" loading="lazy" style="--i:'+i+'">'}).join('')}
+  function show(size,from){
+    if(open)return;open=true;last=from||document.activeElement;
+    if(size==='12'||size==='6')setSize(+size);
+    var r=from&&from.getBoundingClientRect?from.getBoundingClientRect():null,vw=innerWidth,vh=innerHeight;
+    var ox=r?(r.left+r.width/2):vw/2,oy=r?(r.top+r.height/2):vh/2;
+    p.style.setProperty('--ox',(ox-vw/2).toFixed(0)+'px');p.style.setProperty('--oy',(oy-vh/2).toFixed(0)+'px');
+    m.setAttribute('aria-hidden','false');behind(true);
+    m.classList.remove('out');void m.offsetWidth;m.classList.add('on');
+    setTimeout(function(){var f=$('#s6');if(f)f.focus({preventScroll:true})},60);
+  }
+  function hide(){if(!open)return;open=false;m.classList.add('out');m.classList.remove('on');
+    setTimeout(function(){if(!open){m.setAttribute('aria-hidden','true');m.classList.remove('out')}},380);
+    behind(false);if(last&&last.focus)last.focus({preventScroll:true})}
+  document.addEventListener('click',function(e){
+    var o=e.target.closest('[data-bb-open]');if(o){e.preventDefault();show(o.getAttribute('data-bb-open'),o);return}
+    if(e.target.closest('[data-bb-close]'))hide()});
+  document.addEventListener('keydown',function(e){if(!open)return;if(e.key==='Escape'){hide();return}
+    if(e.key==='Tab'){var f=[].filter.call(p.querySelectorAll('button:not([disabled]),[href],input,select,[tabindex]:not([tabindex="-1"])'),function(x){return x.offsetParent!==null});if(!f.length)return;
+      var a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+  $('#bbAdd').addEventListener('click',function(){setTimeout(hide,350)});
+  if(location.hash==='#beerbox')setTimeout(function(){if(document.documentElement.classList.contains('adult'))show()},300);
+})();
+"""
+    s = _rep(s, "if(!document.documentElement.classList.contains('adult')){behind(true);$('#ageYes').focus()}\n})();",
+             js + "if(!document.documentElement.classList.contains('adult')){behind(true);$('#ageYes').focus()}\n})();")
+    return s
+
+
+def apply(s, outdir, fx_html):
+    s, n = externalize(s, outdir)
+    s = hero(s, outdir, fx_html)
+    s = catalogue(s)
+    s = beerbox(s)
+    css = PERF_CSS + open(f'{SRC}/v2.css', encoding='utf-8').read().replace(
+        '%SLOT_DELAYS%', ''.join('.bbm.on .slots>*:nth-child(%d){animation-delay:%dms}' % (i + 1, 300 + i * 35) for i in range(12)))
+    i = s.rindex('</style>', 0, s.index('</head>'))
+    s = s[:i] + css + s[i:]
+    return s
