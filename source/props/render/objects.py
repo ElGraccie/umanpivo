@@ -294,29 +294,61 @@ def barley():
 
 
 def opener():
+    """flat steel bottle opener: rounded bar, a mouth with the lip that catches the cap, the brand engraved along the handle"""
     reset()
-    # flat classic opener: rounded rectangle body with an oval head hole, extruded and bevelled
     cv = bpy.data.curves.new('op', 'CURVE'); cv.dimensions = '2D'; cv.fill_mode = 'BOTH'
-    cv.extrude = 0.05; cv.bevel_depth = 0.035; cv.bevel_resolution = 6
-    def loop(pts):
+    cv.extrude = 0.045; cv.bevel_depth = 0.03; cv.bevel_resolution = 6; cv.resolution_u = 24
+    def loop(pts, vector=False):
         sp = cv.splines.new('BEZIER'); sp.bezier_points.add(len(pts) - 1)
         for bp, (x, y) in zip(sp.bezier_points, pts):
-            bp.co = (x, y, 0); bp.handle_left_type = bp.handle_right_type = 'AUTO'
+            bp.co = (x, y, 0); bp.handle_left_type = bp.handle_right_type = 'VECTOR' if vector else 'AUTO'
         sp.use_cyclic_u = True
-    body = []
-    for i in range(40):  # head circle r=0.75 at y=2.6, handle down to y=0
-        a = math.pi * (-0.15 + 1.3 * i / 39)
-        body.append((0.75 * math.cos(a), 2.6 + 0.75 * math.sin(a)))
-    body = [(0.42, 0.0)] + body[::-1][::-1] + [(-0.42, 0.0)]
-    body = [(0.42, -0.2), (0.6, 2.0)] + [(0.75 * math.cos(math.pi * (-0.2 + 1.4 * i / 23)), 2.62 + 0.75 * math.sin(math.pi * (-0.2 + 1.4 * i / 23))) for i in range(24)] + [(-0.6, 2.0), (-0.42, -0.2), (0, -0.42)]
+    W, L, R = 0.36, 2.3, 0.62           # half width of the handle, handle length, head radius
+    body = [(W, 0.0)]
+    body += [(W, L * 0.55), (W + 0.06, L * 0.85)]
+    for i in range(29):                  # round head
+        a = math.radians(-35 + 250 * i / 28)
+        body.append((R * math.cos(a), L + 0.3 + R * math.sin(a)))
+    body += [(-W - 0.06, L * 0.85), (-W, L * 0.55), (-W, 0.0)]
+    for i in range(1, 12):               # rounded tail
+        a = math.radians(180 + 180 * i / 12)
+        body.append((W * math.cos(a), W * math.sin(a) * 0.9))
     loop(body)
-    hole = [(0.38 * math.cos(2 * math.pi * i / 16), 2.55 + 0.26 * math.sin(2 * math.pi * i / 16)) for i in range(16)]
+    # mouth: a rounded opening whose upper edge has a flat tooth (the lip that lifts the cap)
+    cy = L + 0.36; hole = []
+    for i in range(24):
+        a = math.radians(200 + 300 * i / 23)
+        hole.append((0.33 * math.cos(a), cy + 0.27 * math.sin(a)))
+    hole += [(0.13, cy + 0.17), (-0.13, cy + 0.17)]
     loop(hole)
-    hole2 = [(0.14 * math.cos(2 * math.pi * i / 10), 0.2 + 0.14 * math.sin(2 * math.pi * i / 10)) for i in range(10)]
-    loop(hole2)
+    # key ring hole in the tail
+    loop([(0.1 * math.cos(2 * math.pi * i / 12), 0.05 + 0.1 * math.sin(2 * math.pi * i / 12)) for i in range(12)])
     o = link(bpy.data.objects.new('op', cv))
-    o.data.materials.append(mat('chrome', **{'Base Color': (0.96, 0.95, 0.93, 1), 'Metallic': 1.0, 'Roughness': 0.07}))
-    frame([o], tilt=(68, 24, -32), margin=1.12)
+    m = bpy.data.materials.new('steel'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    b.inputs['Metallic'].default_value = 1.0
+    tc = nt.nodes.new('ShaderNodeTexCoord'); sp_ = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Object'], sp_.inputs[0])
+    # logo strip along the handle: u runs up the handle, v across it
+    u = nt.nodes.new('ShaderNodeMapRange'); u.inputs[1].default_value = 0.35; u.inputs[2].default_value = L * 0.98
+    v = nt.nodes.new('ShaderNodeMapRange'); v.inputs[1].default_value = 0.2; v.inputs[2].default_value = -0.2
+    nt.links.new(sp_.outputs[1], u.inputs[0]); nt.links.new(sp_.outputs[0], v.inputs[0])
+    cb = nt.nodes.new('ShaderNodeCombineXYZ'); nt.links.new(u.outputs[0], cb.inputs[0]); nt.links.new(v.outputs[0], cb.inputs[1])
+    im = nt.nodes.new('ShaderNodeTexImage'); im.extension = 'CLIP'
+    im.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo_strip.png'))
+    nt.links.new(cb.outputs[0], im.inputs['Vector'])
+    inv = nt.nodes.new('ShaderNodeInvert'); nt.links.new(im.outputs['Color'], inv.inputs['Color'])
+    bw = nt.nodes.new('ShaderNodeRGBToBW'); nt.links.new(inv.outputs[0], bw.inputs[0])
+    # only on the flat face (normal along z), not on the bevel
+    nz = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(tc.outputs['Normal'], nz.inputs[0])
+    ab = nt.nodes.new('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; nt.links.new(nz.outputs[2], ab.inputs[0])
+    gt = nt.nodes.new('ShaderNodeMath'); gt.operation = 'GREATER_THAN'; gt.inputs[1].default_value = 0.95; nt.links.new(ab.outputs[0], gt.inputs[0])
+    mk = nt.nodes.new('ShaderNodeMath'); mk.operation = 'MULTIPLY'; nt.links.new(bw.outputs[0], mk.inputs[0]); nt.links.new(gt.outputs[0], mk.inputs[1])
+    mk2 = nt.nodes.new('ShaderNodeMath'); mk2.operation = 'MULTIPLY'; nt.links.new(mk.outputs[0], mk2.inputs[0]); nt.links.new(im.outputs['Alpha'], mk2.inputs[1]); mk = mk2
+    col = nt.nodes.new('ShaderNodeMixRGB'); col.inputs[1].default_value = (0.93, 0.93, 0.92, 1); col.inputs[2].default_value = (0.1, 0.09, 0.08, 1)
+    nt.links.new(mk.outputs[0], col.inputs[0]); nt.links.new(col.outputs[0], b.inputs['Base Color'])
+    rg = nt.nodes.new('ShaderNodeMapRange'); rg.inputs[3].default_value = 0.12; rg.inputs[4].default_value = 0.55
+    nt.links.new(mk.outputs[0], rg.inputs[0]); nt.links.new(rg.outputs[0], b.inputs['Roughness'])
+    o.data.materials.append(m)
+    frame([o], tilt=(74, 8, -36), margin=1.1)
     render('opener')
 
 
