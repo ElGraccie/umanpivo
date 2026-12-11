@@ -238,12 +238,84 @@ def beerbox(s):
     return s
 
 
+# ------------------------------------------------------------------ 5. motion: lineup reveal and hover, add-to-cart flight
+MOTION_JS = r"""
+/* ---------------- motion: lineup and add to cart ---------------- */
+(function(){
+  var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,cb=$('#openCart');
+  function bump(){cb.classList.remove('bump');void cb.offsetWidth;cb.classList.add('bump');var n=$('#cartN');n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop')}
+  function foam(x,y){if(RM||!document.body.animate)return;
+    for(var i=0;i<8;i++){var f=document.createElement('i'),z=5+Math.random()*8,a=Math.PI*2*i/8+Math.random()*.6,d=26+Math.random()*24;
+      f.className='foam';f.style.width=f.style.height=z+'px';f.style.left=(x-z/2)+'px';f.style.top=(y-z/2)+'px';document.body.appendChild(f);
+      f.animate([{transform:'translate3d(0,0,0) scale(.3)',opacity:1},{transform:'translate3d('+(Math.cos(a)*d).toFixed(1)+'px,'+(Math.sin(a)*d-10).toFixed(1)+'px,0) scale(1)',opacity:0}],{duration:650,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=(function(f){return function(){f.remove()}})(f)}}
+  function land(){var r=cb.getBoundingClientRect();bump();foam(r.left+r.width/2,r.top+r.height/2)}
+  function fly(btn){
+    var card=btn.closest('.card'),img=card&&card.querySelector('.tile img');
+    if(RM||!img||!document.body.animate||!img.getBoundingClientRect().width){land();return}
+    var r=img.getBoundingClientRect(),t=cb.getBoundingClientRect(),dx=t.left+t.width/2-(r.left+r.width/2),dy=t.top+t.height/2-(r.top+r.height/2);
+    var o=document.createElement('div'),inner=document.createElement('div'),c=img.cloneNode(false);
+    c.removeAttribute('loading');c.alt='';o.className='fly';o.style.left=r.left+'px';o.style.top=r.top+'px';o.style.width=r.width+'px';
+    inner.appendChild(c);o.appendChild(inner);document.body.appendChild(o);
+    var dur=Math.min(950,520+Math.hypot(dx,dy)*.32),up=Math.min(dy,0)-90;
+    o.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d('+dx.toFixed(0)+'px,0,0)'}],{duration:dur,easing:'cubic-bezier(.35,0,.65,1)',fill:'forwards'});
+    inner.animate([{transform:'translate3d(0,0,0) scale(1) rotate(0)'},{transform:'translate3d(0,'+up.toFixed(0)+'px,0) scale(.8) rotate(-12deg)',offset:.38},{transform:'translate3d(0,'+dy.toFixed(0)+'px,0) scale(.16) rotate(-28deg)'}],
+      {duration:dur,easing:'cubic-bezier(.45,0,.75,1)',fill:'forwards'}).onfinish=function(){o.remove();land()};
+  }
+  var TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function tick(b){if(b.classList.contains('ok'))return;var h=b.innerHTML;b.classList.add('ok');b.innerHTML=TICK;setTimeout(function(){b.classList.remove('ok');b.innerHTML=h},1200)}
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-add]');if(!b||b.disabled)return;fly(b);tick(b)});
+  $('#bbAdd').addEventListener('click',function(){setTimeout(land,420)});
+  /* lineup: cards rise in turn, bottles drop onto the counter */
+  var t=$('#trio');
+  if(t){if(RM||!('IntersectionObserver' in window))t.classList.add('in','done');
+    else{var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();t.classList.add('in');setTimeout(function(){t.classList.add('done')},1900)}},{threshold:.18});io.observe(t)}}
+})();
+"""
+
+MOTION_CSS = r"""
+/* =================================================================== motion: lineup cards */
+html.js #trio .pan{opacity:0;translate:0 40px;transition:opacity .7s ease,translate .9s cubic-bezier(.2,1,.3,1)}
+html.js #trio.in .pan{opacity:1;translate:0 0}
+#trio .pan:nth-child(2){--c:1}#trio .pan:nth-child(3){--c:2}
+html.js #trio.in .pan{transition-delay:calc(var(--c,0) * .12s),calc(var(--c,0) * .12s)}
+html.js #trio .fb{opacity:0;translate:0 -80px;transition:opacity .35s ease,translate .85s cubic-bezier(.3,1.55,.45,1),transform .55s cubic-bezier(.2,1.35,.35,1)}
+html.js #trio.in .fb{opacity:1;translate:0 0;transition-delay:calc(.32s + var(--c,0) * .12s + var(--i,0) * .08s),calc(.32s + var(--c,0) * .12s + var(--i,0) * .08s),0s}
+#trio.done .pan,#trio.done .fb{transition-delay:0s!important}
+#trio .pan::before{transition:opacity .45s ease;opacity:.78}
+@media (hover:hover) and (pointer:fine){
+  #trio.done .pan{transition:translate .5s cubic-bezier(.2,1.3,.35,1),border-color .3s}
+  #trio.done .pan:hover{translate:0 -8px;border-color:rgba(255,255,255,.28)}
+  #trio .pan:hover::before{opacity:1}
+  #trio.done .pan:hover .fb{transform:translateX(-50%) rotate(calc(var(--r) * 2.6));translate:calc((var(--i,0) - 1.5) * 10px) -8px}
+}
+/* =================================================================== motion: add to cart */
+.fly{position:fixed;z-index:70;pointer-events:none}
+.fly img{display:block;width:100%;height:auto}
+.foam{position:fixed;z-index:71;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.95);box-shadow:inset 0 0 0 1.5px rgba(246,182,39,.9)}
+.cartbtn.bump{animation:cbump .55s cubic-bezier(.3,1.7,.4,1)}
+@keyframes cbump{0%{transform:scale(1)}30%{transform:scale(1.14) rotate(-3deg)}100%{transform:none}}
+.cartbtn .n.pop{animation:npop .5s cubic-bezier(.3,1.9,.4,1)}
+@keyframes npop{0%{transform:scale(.3)}100%{transform:none}}
+.add.ok{background:#2f8a4e!important;color:#fff!important;animation:npop .45s cubic-bezier(.3,1.9,.4,1)}
+@media (prefers-reduced-motion:reduce){html.js #trio .pan,html.js #trio .fb{opacity:1!important;translate:none!important;transition:none!important}.cartbtn.bump,.cartbtn .n.pop,.add.ok{animation:none}}
+"""
+
+
+def motion(s):
+    s = _rep(s, ";--x:'+X[i]+';--h:'", ";--i:'+i+';--x:'+X[i]+';--h:'")
+    s = _rep(s, "if(!document.documentElement.classList.contains('adult')){behind(true);$('#ageYes').focus()}\n})();",
+             MOTION_JS + "if(!document.documentElement.classList.contains('adult')){behind(true);$('#ageYes').focus()}\n})();")
+    s = _rep(s, '<html lang="uk">', '<html lang="uk" class="js">')
+    return s
+
+
 def apply(s, outdir, fx_html):
     s, n = externalize(s, outdir)
     s = hero(s, outdir, fx_html)
     s = catalogue(s)
     s = beerbox(s)
-    css = PERF_CSS + open(f'{SRC}/v2.css', encoding='utf-8').read().replace(
+    s = motion(s)
+    css = MOTION_CSS + PERF_CSS + open(f'{SRC}/v2.css', encoding='utf-8').read().replace(
         '%SLOT_DELAYS%', ''.join('.bbm.on .slots>*:nth-child(%d){animation-delay:%dms}' % (i + 1, 300 + i * 35) for i in range(12)))
     i = s.rindex('</style>', 0, s.index('</head>'))
     s = s[:i] + css + s[i:]
