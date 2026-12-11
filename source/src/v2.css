@@ -1,12 +1,19 @@
 
 /* =================================================================== hero v2: wordmark + floating props */
-.hx{--hxc:#0f1d3a;--hxm:#ffffff;--wd:#fff4df;--e:cubic-bezier(.16,1.18,.3,1);position:relative;isolation:isolate;overflow:hidden;margin-top:-82px;height:clamp(640px,100svh,980px);color:#fff4df;background:var(--hxc);transition:background-color .5s ease}
+.hx{--hxm:#ffffff;--wd:#fff4df;--e:cubic-bezier(.16,1.18,.3,1);position:relative;isolation:isolate;overflow:hidden;margin-top:-82px;height:clamp(640px,100svh,980px);color:#fff4df;background:var(--hxc);transition:background-color .5s ease}
 /* one strong colour per season (no gradient washes), print grain, the brand «У» tone on tone */
-html[data-theme=spring] .hx{--hxc:#3f6b3a}
-html[data-theme=classic] .hx{--hxc:#ffc72c;--hxm:#1b1304;--wd:#1b1304;color:#1b1304}
-html[data-theme=autumn] .hx{--hxc:#8a3413}
-html[data-theme=winter] .hx{--hxc:#10203f}
-html[data-theme=newyear] .hx{--hxc:#6b0f1e}
+html{--hxc:#10203f}
+html[data-theme=spring]{--hxc:#3f6b3a;--deep:#1c3219}
+html[data-theme=classic]{--hxc:#ffc72c;--deep:#241a07}
+html[data-theme=autumn]{--hxc:#8a3413;--deep:#3a1508}
+html[data-theme=winter]{--hxc:#10203f;--deep:#081227}
+html[data-theme=newyear]{--hxc:#6b0f1e;--deep:#0c1431}
+html[data-theme=classic] .hx{--hxm:#1b1304;--wd:#1b1304;color:#1b1304}
+/* the section under the hero: the season's dark tone, flat; the hero's colour drips into it with the site's scalloped edge */
+html[data-theme] .lines-sec{background:var(--deep)}
+html[data-theme] .lines-sec .orb{display:none}
+html[data-theme] .lines-sec::before{top:-1px;height:30px;background:var(--hxc);-webkit-mask:var(--scal) 0 0/260px 30px repeat-x;mask:var(--scal) 0 0/260px 30px repeat-x}
+html[data-theme] .lines-sec{padding-top:72px}
 .hx-bg{position:absolute;inset:0;z-index:-1}
 .hx-bg>*{position:absolute;pointer-events:none}
 .hx-mark{right:-4%;top:50%;height:132%;width:auto;transform:translateY(-50%);fill:var(--hxm);opacity:.07}

@@ -160,7 +160,7 @@ def hero(s, outdir, fx_html):
     b = s.index('</script>', s.index('</header>', a)) + len('</script>')
     s = s[:a] + hero_markup(fx_html) + '\n<script>' + HERO_JS + '</script>' + s[b:]
     # the old bottle stage is gone: its builder must not run
-    s = _rep(s, "var s=$('#stage'),html='';", "var s=null,html='';return;")
+    s = _rep(s, "var s=$('#stage'),html='';", "var s=document.createElement('div'),html='';H=[];")   # no bottles; the lines (trio) below still build
     # the big glyphs need the heavy weights
     s = _rep(s, 'family=Geologica:wght@400;500;600;700&', 'family=Geologica:wght@400;500;600;700;800&')
     s = _rep(s, '<a href="#beerbox">BeerBox</a>', '<a href="#beerbox" data-bb-open>BeerBox</a>')
