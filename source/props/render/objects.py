@@ -136,6 +136,8 @@ def glass_of_beer():
     # beer: slightly inside the inner wall, up to 2.75
     def r_at(z):
         pts = sorted([(zz, rr) for rr, zz in inner if rr > 0])
+        if z <= pts[0][0]:
+            return pts[0][1]          # below the lowest wall point: keep the bottom radius (was the widest one: a black disc stuck out)
         for (z0, r0), (z1, r1) in zip(pts, pts[1:]):
             if z0 <= z <= z1:
                 return r0 + (r1 - r0) * (z - z0) / (z1 - z0)
@@ -202,8 +204,16 @@ def crown_cap():
         p.use_smooth = True
     o = link(bpy.data.objects.new('cap', me))
     so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = 0.03
-    o.data.materials.append(mat('gold', **{'Base Color': (1.0, 0.6, 0.12, 1), 'Metallic': 1.0, 'Roughness': 0.13}))
-    frame([o], tilt=(64, 0, 24), margin=1.18)
+    # white painted cap with the brand lettering printed on top (texture from source/props/render/cap_tex.png)
+    m = bpy.data.materials.new('capw'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    b.inputs['Roughness'].default_value = 0.24; b.inputs['Coat Weight'].default_value = 0.6; b.inputs['Coat Roughness'].default_value = 0.08
+    tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping')
+    mp.inputs['Scale'].default_value = (0.5, 0.5, 1); mp.inputs['Location'].default_value = (0.5, 0.5, 0)
+    im = nt.nodes.new('ShaderNodeTexImage'); im.extension = 'EXTEND'
+    im.image = bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cap_tex.png'))
+    nt.links.new(tc.outputs['Object'], mp.inputs['Vector']); nt.links.new(mp.outputs[0], im.inputs['Vector']); nt.links.new(im.outputs['Color'], b.inputs['Base Color'])
+    o.data.materials.append(m)
+    frame([o], tilt=(38, 0, 10), margin=1.18)
     render('cap')
 
 

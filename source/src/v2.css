@@ -59,7 +59,7 @@ html[data-theme=newyear] .hx-kick{color:#ffd27a}
 @keyframes hxbC{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(0,-10px,0) rotate(6deg)}}
 .o-bot{left:3%;top:21%;width:clamp(110px,10.4vw,170px);rotate:-15deg;--fx:-120px;--fy:40px;--dl:.25s;--bt:7.5s;--by:-16px}
 .o-hop{left:19%;top:8%;width:clamp(110px,11.5vw,200px);rotate:16deg;--fx:-40px;--fy:-90px;--fr:40deg;--dl:.4s;--bt:9s;--bd:-2s;--br:-4deg}
-.o-cap{left:15%;bottom:4%;width:clamp(100px,9.6vw,170px);rotate:-12deg;--fx:-60px;--fy:120px;--fr:-70deg;--dl:.55s;--bt:8.5s;--bd:-4s;--br:5deg;z-index:4}
+.o-cap{left:14%;bottom:4%;width:clamp(120px,11.8vw,210px);rotate:-12deg;--fx:-60px;--fy:120px;--fr:-70deg;--dl:.55s;--bt:8.5s;--bd:-4s;--br:5deg;z-index:4}
 .o-gla{right:2%;top:24%;width:clamp(150px,15.5vw,280px);rotate:8deg;--fx:140px;--fy:50px;--fr:16deg;--dl:.3s;--bt:8s;--bd:-1s;--by:-12px;--br:-1.5deg}
 .o-ope{right:2.5%;top:9%;width:clamp(80px,8.4vw,150px);rotate:30deg;--fx:100px;--fy:-80px;--fr:80deg;--dl:.6s;--bt:10s;--bd:-3s;--br:6deg}
 .o-lem{right:21%;bottom:-17%;width:clamp(90px,8.6vw,160px);rotate:13deg;z-index:1;--fy:140px;--fr:6deg;--dl:.45s;--bt:9.5s;--bd:-5s;--by:-10px}
@@ -124,7 +124,7 @@ html[data-theme=classic] .hx .fx-fly i:nth-child(n+6){display:block}
   .o-bot{left:-1%;bottom:6%;width:20vw;rotate:-12deg}
   .o-gla{right:-1%;bottom:7%;width:29vw}
   .o-hop{left:5%;top:14%;width:17vw}
-  .o-cap{right:6%;top:15%;width:16vw;left:auto;bottom:auto}
+  .o-cap{right:5%;top:15%;width:20vw;left:auto;bottom:auto}
   .o-lem{display:none}
   .hx-th{bottom:14px;max-width:calc(100% - 20px);overflow-x:auto;scrollbar-width:none}
   .hx-th button{padding:7px 9px;font-size:12px;white-space:nowrap}
