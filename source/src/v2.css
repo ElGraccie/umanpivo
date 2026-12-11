@@ -1,25 +1,31 @@
 
 /* =================================================================== hero v2: wordmark + floating props */
-.hx{--hxbg:linear-gradient(180deg,#0a0603 0%,#190d05 30%,#4a2306 58%,#b3620c 84%,#f0a73a 100%);--hxg:rgba(255,170,60,.45);--r1:#ffcf7a;--r2:#ff9a3c;--wd:#fff4df;
-  --e:cubic-bezier(.16,1.18,.3,1);position:relative;isolation:isolate;overflow:hidden;margin-top:-82px;height:clamp(640px,100svh,980px);color:#fff4df;background:#0a0603}
-html[data-theme=spring] .hx{--hxbg:linear-gradient(180deg,#07110a 0%,#10291a 30%,#2c5530 58%,#8f9f43 84%,#f0cf78 100%);--hxg:rgba(255,226,150,.4);--r1:#fff2c8;--r2:#f5b5c9}
-html[data-theme=autumn] .hx{--hxbg:linear-gradient(180deg,#0b0402 0%,#1e0a04 30%,#571d07 58%,#b2470f 84%,#ee8a2c 100%);--hxg:rgba(255,140,40,.45);--r1:#ffb46a;--r2:#ff7a3c}
-html[data-theme=winter] .hx{--hxbg:linear-gradient(180deg,#04070f 0%,#0c1528 30%,#26304f 58%,#7a6879 82%,#dea472 100%);--hxg:rgba(255,190,130,.34);--r1:#d4e3ff;--r2:#ffc89a}
-html[data-theme=newyear] .hx{--hxbg:linear-gradient(180deg,#03050c 0%,#0b1226 32%,#2a2346 60%,#8a5a3a 84%,#f0b24a 100%);--hxg:rgba(255,200,90,.42);--r1:#ffe09a;--r2:#b9c8ff}
-.hx-bg{position:absolute;inset:0;z-index:-1;background:var(--hxbg);transition:background .6s ease}
+.hx{--hxc:#0f1d3a;--hxm:#ffffff;--wd:#fff4df;--e:cubic-bezier(.16,1.18,.3,1);position:relative;isolation:isolate;overflow:hidden;margin-top:-82px;height:clamp(640px,100svh,980px);color:#fff4df;background:var(--hxc);transition:background-color .5s ease}
+/* one strong colour per season (no gradient washes), print grain, the brand «У» tone on tone */
+html[data-theme=spring] .hx{--hxc:#3f6b3a}
+html[data-theme=classic] .hx{--hxc:#ffc72c;--hxm:#1b1304;--wd:#1b1304;color:#1b1304}
+html[data-theme=autumn] .hx{--hxc:#8a3413}
+html[data-theme=winter] .hx{--hxc:#10203f}
+html[data-theme=newyear] .hx{--hxc:#6b0f1e}
+.hx-bg{position:absolute;inset:0;z-index:-1}
 .hx-bg>*{position:absolute;pointer-events:none}
-.hx-glow{inset:0;background:radial-gradient(60% 42% at 50% 64%,var(--hxg),transparent 70%),radial-gradient(40% 30% at 50% 100%,rgba(255,236,190,.35),transparent 70%)}
-.hx-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,3,1,.55) 0,transparent 22%,transparent 80%,rgba(6,3,1,.12) 100%)}
-/* winter and New Year: a rendered night over the brewery (source/props/render/scene.py) instead of a gradient */
-html[data-theme=winter] .hx-bg{background:#05080f url(hero/bg-winter.webp) 62% 100%/cover no-repeat}
-html[data-theme=newyear] .hx-bg{background:#05080f url(hero/bg-newyear.webp) 62% 100%/cover no-repeat}
-html[data-theme=winter] .hx-glow,html[data-theme=newyear] .hx-glow{display:none}
-html[data-theme=winter] .hx .fx-stars{display:block}
+.hx-mark{right:-4%;top:50%;height:132%;width:auto;transform:translateY(-50%);fill:var(--hxm);opacity:.07}
+.hx-spot{inset:0;background:radial-gradient(closest-side,rgba(255,255,255,.09),transparent) 50% 52%/78% 82% no-repeat}
+html[data-theme=classic] .hx-spot{background:radial-gradient(closest-side,rgba(255,255,255,.28),transparent) 50% 52%/78% 82% no-repeat}
+.hx-grain{inset:0;opacity:.16;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 .hx .fx-stars i{position:absolute}
-@media (max-width:640px){
-  html[data-theme=winter] .hx-bg{background-image:url(hero/bg-winter-m.webp);background-position:50% 100%}
-  html[data-theme=newyear] .hx-bg{background-image:url(hero/bg-newyear-m.webp);background-position:50% 100%}
-}
+/* summer on yellow: carbonation bubbles instead of fireflies, dark ink for type and buttons */
+html[data-theme=classic] .hx .fx-fly i{background:transparent;border:1.5px solid rgba(255,255,255,.85);animation:hxbub var(--t) linear var(--dl) infinite;top:auto;bottom:-30px}
+@keyframes hxbub{from{transform:translate3d(0,0,0)}to{transform:translate3d(14px,-105vh,0)}}
+html[data-theme=classic] .hx-word{text-shadow:none}
+html[data-theme=classic] .hx-sub,html[data-theme=classic] .hx-kick,html[data-theme=classic] .hx-down{color:#2b1f05}
+html[data-theme=classic] .hx-down i{border-color:rgba(27,19,4,.4)}
+html[data-theme=classic] .hx-cta .btn.fill{background:#1b1304;border-color:#1b1304;color:#ffc72c}
+html[data-theme=classic] .hx-ghost{border-color:#1b1304!important;color:#1b1304!important;background:transparent}
+html[data-theme=classic] .hx-ghost:hover{background:rgba(27,19,4,.08)}
+html[data-theme=classic] .hx-th{background:rgba(27,19,4,.88);border-color:transparent}
+html[data-theme=classic] .ob img{filter:drop-shadow(0 22px 26px rgba(110,62,0,.28))}
+html[data-theme=newyear] .hx-kick{color:#ffd27a}
 .hx .fx{position:absolute;inset:0;overflow:hidden;--th:6%;--lh:62%}
 /* particles: keyframes without CSS variables, so the browser can run them off the main thread */
 .hx .fx-snow i{animation-name:hxsA}.hx .fx-snow i:nth-child(2n){animation-name:hxsB}.hx .fx-snow i:nth-child(3n){animation-name:hxsC}
@@ -84,6 +90,7 @@ html[data-theme=winter] .hx .fx-stars{display:block}
 .hx.off *,.hx.off *::before,.hx.off *::after{animation-play-state:paused!important}
 html[data-fx=lite] .hx .ob-f,html[data-fx=lite] .hx-down svg{animation:none}
 html[data-fx=lite] .hx .fx{display:none!important}
+html[data-theme=classic] .hx .fx-fly i:nth-child(n+6){display:block}
 @media (prefers-reduced-motion:reduce){.hx *{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important}}
 /* tablet */
 @media (max-width:980px){

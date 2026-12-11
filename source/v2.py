@@ -75,7 +75,9 @@ def hero_markup(fx):
               '<button type="button" data-th="autumn">Осінь</button><button type="button" data-th="winter">Зима</button>'
               '<button type="button" data-th="newyear">Новий рік</button><button type="button" data-th="auto">Авто</button></div>')
     return ('<header class="hx" id="hero">'
-            '<div class="hx-bg" aria-hidden="true"><i class="hx-glow"></i>'
+            '<div class="hx-bg" aria-hidden="true"><i class="hx-spot"></i>'
+            '<svg class="hx-mark" viewBox="28 24 60 72"><path d="M84.8 26.3v2L71.9 72.9c-4.4 14.5-11.3 21.6-21.6 21.6-8.2 0-13.8-4.5-13.8-12.6 0-6.3 5.1-11 13.4-11.7L34.4 32.7l-3.8-4.4v-2h18.1l14 46.3-1 1.8h-4.9c-4.8 0-8.4 1.8-8.4 6.3 0 3.6 2.3 5.8 5.6 5.8 5.5 0 10.3-7.7 12.1-18.6l5.7-35.4-3.8-4.3v-1.9h16.8z"/></svg>'
+            '<i class="hx-grain"></i>'
             + fx + '</div>'
             '<div class="hx-scene" id="stage">'
             + objs_back +
