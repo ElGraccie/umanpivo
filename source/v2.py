@@ -250,7 +250,7 @@ MOTION_JS = r"""
       f.animate([{transform:'translate3d(0,0,0) scale(.3)',opacity:1},{transform:'translate3d('+(Math.cos(a)*d).toFixed(1)+'px,'+(Math.sin(a)*d-10).toFixed(1)+'px,0) scale(1)',opacity:0}],{duration:650,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=(function(f){return function(){f.remove()}})(f)}}
   function land(){var r=cb.getBoundingClientRect();bump();foam(r.left+r.width/2,r.top+r.height/2)}
   function fly(btn){
-    var card=btn.closest('.card'),img=card&&card.querySelector('.tile img');
+    var card=btn.closest('.card,.qv-p'),img=card&&card.querySelector('.tile img,.qv-art img');
     if(RM||!img||!document.body.animate||!img.getBoundingClientRect().width){land();return}
     var r=img.getBoundingClientRect(),t=cb.getBoundingClientRect(),dx=t.left+t.width/2-(r.left+r.width/2),dy=t.top+t.height/2-(r.top+r.height/2);
     var o=document.createElement('div'),inner=document.createElement('div'),c=img.cloneNode(false);
@@ -269,6 +269,61 @@ MOTION_JS = r"""
   var t=$('#trio');
   if(t){if(RM||!('IntersectionObserver' in window))t.classList.add('in','done');
     else{var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();t.classList.add('in');setTimeout(function(){t.classList.add('done')},1900)}},{threshold:.18});io.observe(t)}}
+
+  /* ---------------- quick view: centred window on a computer, bottom sheet on a phone ---------------- */
+  var qv=$('#qv'),qp=$('#qvP'),qOpen=false,qList=[],qId=0,qQty=1,qLast=null;
+  var KIND={glass:'Скло',pet:'ПЕТ',can:'Банка',keg:'Розлив'};
+  function catName(c){var L=(window.CATS_ALL||[]);for(var i=0;i<L.length;i++)if(L[i][0]===c)return L[i][1];return ''}
+  function prod(id){return findById(P,id)||findById(U,id)}
+  function siblings(p){var pool=P.concat(U).filter(function(x){return x.id!==p.id&&x.c===p.c&&!x.out&&x.ph&&IMG[x.ph]&&x.n!==p.n});
+    var same=pool.filter(function(x){return p.br&&x.br===p.br});var rest=pool.filter(function(x){return !(p.br&&x.br===p.br)});return same.concat(rest).slice(0,2)}
+  function draw(dir){
+    var p=prod(qId);if(!p)return;qQty=1;
+    var abv=(p.abv!=null&&p.c!=='lem')?String(p.abv).replace('.',',')+'%':'';
+    var pp=per(p),pack=p.q>1?(p.q+' × '+p.v+' л'):(p.v&&p.c!=='keg'?p.v+' л':'');
+    var chips=[catName(p.c)].concat(String(p.t||'').split(' · ')).filter(Boolean).slice(0,4);
+    var spec=[];if(abv)spec.push(['Міцність',abv]);if(p.v&&p.c!=='keg')spec.push(['Обʼєм',p.v+' л']);if(KIND[p.k])spec.push(['Тара',KIND[p.k]]);if(p.q>1)spec.push(['В упаковці',p.q+' шт.']);
+    var sib=siblings(p);
+    var img=p.ph&&IMG[p.ph]?'<img src="'+IMG[p.ph]+'" alt="'+esc(p.n)+'">':art(p);
+    qp.style.setProperty('--tint',p.lq||'#e8a21a');
+    qp.innerHTML='<div class="qv-art">'+(abv?'<span class="qv-abv num">'+abv+'</span>':'')+img+'<i class="qv-fs"></i></div>'+
+      '<div class="qv-info"><button class="qv-x" type="button" data-qv-close aria-label="Закрити">×</button>'+
+      '<div class="qv-chips">'+chips.map(function(c){return '<span>'+esc(c)+'</span>'}).join('')+'</div>'+
+      '<h2 id="qvT">'+esc(p.n)+'</h2>'+
+      '<div class="qv-price"><b class="num">'+money(p.p)+'</b>'+(p.old?'<s class="num">'+money(p.old)+'</s>':'')+'<span>'+(pack?(p.q>1?'за упаковку '+pack:pack):'')+(pp?' · '+money(pp)+' за шт.':(p.unit?' · за 1 '+p.unit:''))+'</span></div>'+
+      (p.desc?'<p class="qv-desc">'+esc(p.desc)+'</p>':'')+
+      (spec.length?'<div class="qv-spec">'+spec.map(function(s){return '<div><small>'+s[0]+'</small><b>'+esc(s[1])+'</b></div>'}).join('')+'</div>':'')+
+      (sib.length?'<div class="qv-more"><b>'+(p.br&&sib[0].br===p.br?'Ще з цієї лінійки':'Схоже')+'</b><div>'+sib.map(function(x){return '<button type="button" data-qv="'+x.id+'"><span style="--tint:'+(x.lq||'#e8a21a')+'"><img src="'+IMG[x.ph]+'" alt=""></span><span><b>'+esc(x.n)+'</b><small class="num">'+money(x.p)+(x.q>1?' · '+x.q+' × '+x.v+' л':'')+'</small></span></button>'}).join('')+'</div></div>':'')+
+      '<div class="qv-buy"><div class="qv-qty"><button type="button" data-qv-q="-1" aria-label="Менше">−</button><span class="num" id="qvN">1</span><button type="button" data-qv-q="1" aria-label="Більше">+</button></div>'+
+      '<button type="button" class="qv-add" data-qv-add'+(p.out?' disabled':'')+'>'+(p.out?'Немає в наявності':'Додати в кошик · <span class="num" id="qvS">'+money(p.p)+'</span>')+'</button></div>'+
+      '<p class="qv-note">По Україні Новою поштою 1–4 дні. По Умані безкоштовно при замовленні на сайті.</p></div>';
+    if(dir){qp.classList.remove('sl','sr');void qp.offsetWidth;qp.classList.add(dir>0?'sl':'sr')}
+    var i=qList.indexOf(qId);qv.classList.toggle('one',qList.length<2);
+  }
+  function show(id,from,list){qId=id;qList=list&&list.length?list:[id];qLast=from||document.activeElement;draw(0);
+    if(!qOpen){qOpen=true;qv.setAttribute('aria-hidden','false');behind(true);qv.classList.remove('out');void qv.offsetWidth;qv.classList.add('on')}
+    setTimeout(function(){var x=qp.querySelector('.qv-add');if(x)x.focus({preventScroll:true})},80)}
+  function hide(){if(!qOpen)return;qOpen=false;qv.classList.remove('on');qv.classList.add('out');
+    setTimeout(function(){if(!qOpen){qv.setAttribute('aria-hidden','true');qv.classList.remove('out')}},320);behind(false);if(qLast&&qLast.focus)qLast.focus({preventScroll:true})}
+  function step(d){if(qList.length<2)return;var i=qList.indexOf(qId);qId=qList[(i+d+qList.length)%qList.length];draw(d)}
+  function listFor(el){var box=el.closest('#grid,#shelf,.qv-p');if(!box||box.classList.contains('qv-p'))return qList;return $$('.card',box).map(function(c){return +c.dataset.id})}
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-add]'))return;
+    var o=e.target.closest('[data-qv]');if(o){e.preventDefault();show(+o.getAttribute('data-qv'),qOpen?qLast:o,listFor(o));return}
+    var c=e.target.closest('.card .tile');if(c){var card=c.closest('.card');show(+card.dataset.id,card.querySelector('.qv-open')||card,listFor(card));return}
+    if(!qOpen)return;
+    if(e.target.closest('[data-qv-close]')){hide();return}
+    var st_=e.target.closest('[data-qv-step]');if(st_){step(+st_.getAttribute('data-qv-step'));return}
+    var q=e.target.closest('[data-qv-q]');if(q){var p=prod(qId);qQty=Math.max(1,Math.min(99,qQty+(+q.getAttribute('data-qv-q'))));$('#qvN').textContent=qQty;var sEl=$('#qvS');if(sEl)sEl.textContent=money(p.p*qQty);return}
+    var a=e.target.closest('[data-qv-add]');if(a&&!a.disabled){for(var k=0;k<qQty;k++)addToCart(qId);fly(a);a.classList.add('ok');a.innerHTML='Додано ✓';setTimeout(hide,700)}
+  });
+  document.addEventListener('keydown',function(e){if(!qOpen)return;if(e.key==='Escape'){hide();return}
+    if(e.key==='ArrowRight'&&!/input|select|textarea/i.test(e.target.tagName)){step(1);return}if(e.key==='ArrowLeft'&&!/input|select|textarea/i.test(e.target.tagName)){step(-1);return}
+    if(e.key==='Tab'){var f=[].filter.call(qv.querySelectorAll('button:not([disabled]),[href]'),function(x){return x.offsetParent!==null});if(!f.length)return;var a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+  /* phone: swipe the sheet down to close */
+  var y0=null;qp.addEventListener('touchstart',function(e){var inf=qp.querySelector('.qv-info');y0=(inf&&inf.scrollTop>0)?null:e.touches[0].clientY},{passive:true});
+  qp.addEventListener('touchend',function(e){if(y0!==null&&e.changedTouches[0].clientY-y0>90&&innerWidth<=760)hide();y0=null},{passive:true});
 })();
 """
 
@@ -301,8 +356,17 @@ html.js #trio.in .fb{opacity:1;translate:0 0;transition-delay:calc(.32s + var(--
 """
 
 
+QV_HTML = ('<div class="qv" id="qv" role="dialog" aria-modal="true" aria-labelledby="qvT" aria-hidden="true"><div class="qv-veil" data-qv-close></div>'
+           '<button class="qv-nav prev" type="button" data-qv-step="-1" aria-label="Попередній товар"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>'
+           '<button class="qv-nav next" type="button" data-qv-step="1" aria-label="Наступний товар"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>'
+           '<div class="qv-p" id="qvP"></div></div>\n')
+
+
 def motion(s):
     s = _rep(s, ";--x:'+X[i]+';--h:'", ";--i:'+i+';--x:'+X[i]+';--h:'")
+    s = _rep(s, "'<div class=\"info\"><h3>'+esc(p.n)+'</h3>", "'<div class=\"info\"><h3><button type=\"button\" class=\"qv-open\" data-qv=\"'+p.id+'\">'+esc(p.n)+'</button></h3>")
+    s = _rep(s, "function cats(){return st.mode==='uman'?CATS_U:CATS_UA}", "function cats(){return st.mode==='uman'?CATS_U:CATS_UA}\nwindow.CATS_ALL=CATS_UA.concat(CATS_U);")
+    s = _rep(s, '<!-- cart -->', QV_HTML + '<!-- cart -->')
     s = _rep(s, "if(!document.documentElement.classList.contains('adult')){behind(true);$('#ageYes').focus()}\n})();",
              MOTION_JS + "if(!document.documentElement.classList.contains('adult')){behind(true);$('#ageYes').focus()}\n})();")
     s = _rep(s, '<html lang="uk">', '<html lang="uk" class="js">')

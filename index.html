@@ -916,6 +916,90 @@ html[data-theme=classic] .hx .fx-fly i:nth-child(n+6){display:block}
   @keyframes bbout{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,40%)}}}
 @media (prefers-reduced-motion:reduce){.bbm .bbm-p,.bbm .bbm-lid,.bbm .slots>*,.bbm .glass,.bbm .sec-h{animation:none!important;opacity:1!important}}
 html.lock{overflow:hidden}
+
+/* =================================================================== quick view (variant A): centred window, bottom sheet on a phone */
+.card .tile{cursor:zoom-in}
+.qv-open{all:unset;cursor:pointer;font:inherit;color:inherit}
+.qv-open:hover{text-decoration:underline;text-underline-offset:3px}
+.qv-open:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.qv{position:fixed;inset:0;z-index:52;visibility:hidden}
+.qv.on,.qv.out{visibility:visible}
+.qv-veil{position:absolute;inset:0;background:rgba(13,23,18,.58);opacity:0;transition:opacity .3s ease}
+.qv.on .qv-veil{opacity:1}
+.qv-p{--tint:#e8a21a;position:absolute;left:50%;top:50%;width:min(1060px,100% - 180px);height:min(680px,100svh - 48px);display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1fr);
+  border-radius:30px;overflow:hidden;background:#fbf8f1;color:var(--ink);box-shadow:0 50px 120px -30px rgba(0,0,0,.6);opacity:0;transform:translate(-50%,-50%) scale(.94);transition:opacity .28s ease,transform .5s cubic-bezier(.2,1.25,.3,1)}
+.qv.on .qv-p{opacity:1;transform:translate(-50%,-50%)}
+.qv.out .qv-p{transition-duration:.2s,.25s}
+.qv-art{position:relative;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 100%,color-mix(in srgb,var(--tint) 42%,#fff) 0%,color-mix(in srgb,var(--tint) 12%,#fff) 72%)}
+.qv-art img,.qv-art .art{position:relative;z-index:1;height:min(540px,80%);width:auto;max-width:86%;object-fit:contain}
+.qv-fs{position:absolute;left:50%;bottom:9%;width:42%;height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(70,40,0,.3),transparent)}
+.qv-abv{position:absolute;left:22px;top:22px;z-index:2;padding:7px 10px;border-radius:9px;background:#fff;font:600 13px var(--f-display)}
+.qv-p.sl .qv-art img,.qv-p.sl .qv-info>*{animation:qvsl .42s cubic-bezier(.2,1,.3,1) both}
+.qv-p.sr .qv-art img,.qv-p.sr .qv-info>*{animation:qvsr .42s cubic-bezier(.2,1,.3,1) both}
+@keyframes qvsl{from{opacity:0;transform:translate3d(28px,0,0)}to{opacity:1;transform:none}}
+@keyframes qvsr{from{opacity:0;transform:translate3d(-28px,0,0)}to{opacity:1;transform:none}}
+.qv-info{position:relative;min-height:0;overflow:auto;padding:40px 44px 28px;display:flex;flex-direction:column;gap:16px}
+.qv-x{position:absolute;right:20px;top:20px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(19,32,26,.14);background:#fff;font-size:24px;line-height:1;color:var(--ink)}
+.qv-chips{display:flex;gap:8px;flex-wrap:wrap;padding-right:52px}
+.qv-chips span{padding:6px 11px;border-radius:999px;background:#efe6d2;font-size:13px;color:var(--ink-2)}
+.qv-info h2{margin:0;font:700 clamp(30px,3.1vw,44px)/1.02 var(--f-display);letter-spacing:-.02em}
+.qv-price{display:flex;align-items:baseline;gap:6px 14px;flex-wrap:wrap}
+.qv-price b{font:700 30px var(--f-display)}
+.qv-price s{color:var(--ink-2)}
+.qv-price span{font-size:15px;color:var(--ink-2)}
+.qv-desc{margin:0;font-size:15px;line-height:1.55;color:var(--ink-2)}
+.qv-spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.qv-spec div{padding:12px;border-radius:14px;background:#fff;border:1px solid rgba(19,32,26,.08)}
+.qv-spec small{display:block;font-size:12px;color:var(--ink-2)}
+.qv-spec b{font:600 17px var(--f-display)}
+.qv-more>b{display:block;margin-bottom:10px;font:600 14px var(--f-display)}
+.qv-more>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qv-more button{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:14px;background:#fff;border:1px solid rgba(19,32,26,.08);text-align:left;color:var(--ink);transition:border-color .2s,transform .2s}
+.qv-more button:hover{border-color:rgba(19,32,26,.3);transform:translateY(-2px)}
+.qv-more button>span:first-child{flex:none;display:grid;place-items:center;width:46px;height:58px;border-radius:10px;background:color-mix(in srgb,var(--tint) 18%,#fff)}
+.qv-more img{height:54px;width:auto}
+.qv-more b{display:block;font-size:14px;font-weight:600}
+.qv-more small{font-size:13px;color:var(--ink-2)}
+.qv-buy{margin-top:auto;display:flex;gap:12px;align-items:center}
+.qv-qty{display:flex;align-items:center;height:54px;border-radius:16px;border:1.5px solid rgba(19,32,26,.18);background:#fff}
+.qv-qty button{width:50px;height:50px;border:0;background:transparent;font-size:22px;color:var(--ink)}
+.qv-qty span{min-width:28px;text-align:center;font:600 17px var(--f-display)}
+.qv-add{flex-grow:1;height:54px;border:0;border-radius:16px;background:var(--amber);color:#1b1304;font:600 17px var(--f-body);transition:background .2s}
+.qv-add:hover{background:#ffc43d}
+.qv-add.ok{background:#2f8a4e;color:#fff}
+.qv-add:disabled{opacity:.5}
+.qv-note{margin:0;font-size:13px;color:var(--ink-2)}
+.qv-nav{position:absolute;top:50%;z-index:2;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:var(--ink);display:grid;place-items:center;transform:translateY(-50%);opacity:0;transition:opacity .3s,background .2s}
+.qv-nav svg{width:20px;height:20px}
+.qv-nav:hover{background:#fff}
+.qv-nav.prev{left:max(16px,calc(50% - 530px - 74px))}
+.qv-nav.next{right:max(16px,calc(50% - 530px - 74px))}
+.qv.on .qv-nav{opacity:1}
+.qv.one .qv-nav{display:none}
+@media (max-width:760px){
+  .qv-nav{display:none}
+  .qv-p{left:0;right:0;top:auto;bottom:0;width:100%;height:auto;max-height:92svh;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);border-radius:26px 26px 0 0;transform:translate3d(0,100%,0);opacity:1;transition:transform .45s cubic-bezier(.2,1,.3,1)}
+  .qv.on .qv-p{transform:none}
+  .qv.out .qv-p{transition-duration:.28s}
+  .qv-p::before{content:"";position:absolute;left:50%;top:8px;z-index:3;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:rgba(19,32,26,.25)}
+  .qv-art{height:min(290px,36svh)}
+  .qv-art img,.qv-art .art{height:min(256px,32svh)}
+  .qv-qty button{width:42px}
+  .qv-qty span{min-width:22px}
+  .qv-add{font-size:15px;padding:0 10px}
+  .qv-info{position:static;padding:18px 20px 0;gap:12px}
+  .qv-x{top:16px;right:14px;z-index:3}
+  .qv-info h2{font-size:28px}
+  .qv-price b{font-size:24px}
+  .qv-price span{font-size:13px}
+  .qv-chips{padding-right:0}
+  .qv-buy{position:sticky;bottom:0;margin:4px -20px 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid rgba(19,32,26,.1)}
+  .qv-note{order:1}
+  .qv-buy{order:2}
+  .qv-more>div{grid-template-columns:1fr}
+  .qv-spec{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.qv-p,.qv-veil,.qv-nav{transition:none!important}.qv-p.sl *,.qv-p.sr *{animation:none!important}}
 </style>
 <script>try{if(sessionStorage.getItem("adult")==="1")document.documentElement.classList.add("adult")}catch(e){}</script>
 </head>
@@ -1148,6 +1232,7 @@ html.lock{overflow:hidden}
     </div>
   </div>
 </div>
+<div class="qv" id="qv" role="dialog" aria-modal="true" aria-labelledby="qvT" aria-hidden="true"><div class="qv-veil" data-qv-close></div><button class="qv-nav prev" type="button" data-qv-step="-1" aria-label="Попередній товар"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="qv-nav next" type="button" data-qv-step="1" aria-label="Наступний товар"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="qv-p" id="qvP"></div></div>
 <!-- cart -->
 <div class="veil" id="veil"></div>
 <aside class="drawer" id="drawer" aria-label="Кошик" aria-hidden="true">
@@ -1427,7 +1512,7 @@ function card(p){
   var packTxt=p.q>1?(p.q+' × '+p.v+' л'):(p.v&&p.c!=='keg'?p.v+' л':'');
   var sub=[p.t,(p.q>1?packTxt:(p.v&&p.c!=='keg'?volTxt(p):''))].filter(Boolean).join(' · ');
   return '<article class="card'+(p.out?' out':'')+'" data-id="'+p.id+'"><div class="tile" style="--tint:'+(p.lq||'#e8a21a')+'">'+(abv?'<span class="badge num">'+abv+'</span>':'')+sale+(p.out?'<span class="badge out">Немає в наявності</span>':'')+(p.ph&&IMG[p.ph]?'<i class="fs"></i>':'')+art(p)+'</div>'+
-   '<div class="info"><h3>'+esc(p.n)+'</h3><p class="sub">'+esc(sub)+'</p>'+
+   '<div class="info"><h3><button type="button" class="qv-open" data-qv="'+p.id+'">'+esc(p.n)+'</button></h3><p class="sub">'+esc(sub)+'</p>'+
    '<div class="buy"><div class="price num">'+money(p.p)+(p.old?'<s>'+money(p.old)+'</s>':'')+
    '<span class="per num">'+(pp?money(pp)+' за шт.':(p.pu?p.pu:(p.unit?'за 1 '+p.unit:'')))+'</span></div>'+
    '<button class="add" data-add="'+p.id+'"'+(p.out?' disabled':'')+' aria-label="Додати в кошик: '+esc(p.n)+'">'+PLUS+'</button></div></div></article>';
@@ -1458,6 +1543,7 @@ var DINFO={
 var st={mode:'ua',cat:'beer',color:'all',vol:'all',grp:'all',sort:'def',q:''};
 function cur(){return st.mode==='uman'?U:P}
 function cats(){return st.mode==='uman'?CATS_U:CATS_UA}
+window.CATS_ALL=CATS_UA.concat(CATS_U);
 function countsOf(L){var o={};L.forEach(function(p){o[p.c]=(o[p.c]||0)+1});return o}
 var CNTS={ua:countsOf(P),uman:countsOf(U)};
 function CNT(){return CNTS[st.mode]}
@@ -1729,7 +1815,7 @@ $('#ageNo').addEventListener('click',function(){$('#gateT').textContent='Виб�
       f.animate([{transform:'translate3d(0,0,0) scale(.3)',opacity:1},{transform:'translate3d('+(Math.cos(a)*d).toFixed(1)+'px,'+(Math.sin(a)*d-10).toFixed(1)+'px,0) scale(1)',opacity:0}],{duration:650,easing:'cubic-bezier(.2,.8,.3,1)'}).onfinish=(function(f){return function(){f.remove()}})(f)}}
   function land(){var r=cb.getBoundingClientRect();bump();foam(r.left+r.width/2,r.top+r.height/2)}
   function fly(btn){
-    var card=btn.closest('.card'),img=card&&card.querySelector('.tile img');
+    var card=btn.closest('.card,.qv-p'),img=card&&card.querySelector('.tile img,.qv-art img');
     if(RM||!img||!document.body.animate||!img.getBoundingClientRect().width){land();return}
     var r=img.getBoundingClientRect(),t=cb.getBoundingClientRect(),dx=t.left+t.width/2-(r.left+r.width/2),dy=t.top+t.height/2-(r.top+r.height/2);
     var o=document.createElement('div'),inner=document.createElement('div'),c=img.cloneNode(false);
@@ -1748,6 +1834,61 @@ $('#ageNo').addEventListener('click',function(){$('#gateT').textContent='Виб�
   var t=$('#trio');
   if(t){if(RM||!('IntersectionObserver' in window))t.classList.add('in','done');
     else{var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();t.classList.add('in');setTimeout(function(){t.classList.add('done')},1900)}},{threshold:.18});io.observe(t)}}
+
+  /* ---------------- quick view: centred window on a computer, bottom sheet on a phone ---------------- */
+  var qv=$('#qv'),qp=$('#qvP'),qOpen=false,qList=[],qId=0,qQty=1,qLast=null;
+  var KIND={glass:'Скло',pet:'ПЕТ',can:'Банка',keg:'Розлив'};
+  function catName(c){var L=(window.CATS_ALL||[]);for(var i=0;i<L.length;i++)if(L[i][0]===c)return L[i][1];return ''}
+  function prod(id){return findById(P,id)||findById(U,id)}
+  function siblings(p){var pool=P.concat(U).filter(function(x){return x.id!==p.id&&x.c===p.c&&!x.out&&x.ph&&IMG[x.ph]&&x.n!==p.n});
+    var same=pool.filter(function(x){return p.br&&x.br===p.br});var rest=pool.filter(function(x){return !(p.br&&x.br===p.br)});return same.concat(rest).slice(0,2)}
+  function draw(dir){
+    var p=prod(qId);if(!p)return;qQty=1;
+    var abv=(p.abv!=null&&p.c!=='lem')?String(p.abv).replace('.',',')+'%':'';
+    var pp=per(p),pack=p.q>1?(p.q+' × '+p.v+' л'):(p.v&&p.c!=='keg'?p.v+' л':'');
+    var chips=[catName(p.c)].concat(String(p.t||'').split(' · ')).filter(Boolean).slice(0,4);
+    var spec=[];if(abv)spec.push(['Міцність',abv]);if(p.v&&p.c!=='keg')spec.push(['Обʼєм',p.v+' л']);if(KIND[p.k])spec.push(['Тара',KIND[p.k]]);if(p.q>1)spec.push(['В упаковці',p.q+' шт.']);
+    var sib=siblings(p);
+    var img=p.ph&&IMG[p.ph]?'<img src="'+IMG[p.ph]+'" alt="'+esc(p.n)+'">':art(p);
+    qp.style.setProperty('--tint',p.lq||'#e8a21a');
+    qp.innerHTML='<div class="qv-art">'+(abv?'<span class="qv-abv num">'+abv+'</span>':'')+img+'<i class="qv-fs"></i></div>'+
+      '<div class="qv-info"><button class="qv-x" type="button" data-qv-close aria-label="Закрити">×</button>'+
+      '<div class="qv-chips">'+chips.map(function(c){return '<span>'+esc(c)+'</span>'}).join('')+'</div>'+
+      '<h2 id="qvT">'+esc(p.n)+'</h2>'+
+      '<div class="qv-price"><b class="num">'+money(p.p)+'</b>'+(p.old?'<s class="num">'+money(p.old)+'</s>':'')+'<span>'+(pack?(p.q>1?'за упаковку '+pack:pack):'')+(pp?' · '+money(pp)+' за шт.':(p.unit?' · за 1 '+p.unit:''))+'</span></div>'+
+      (p.desc?'<p class="qv-desc">'+esc(p.desc)+'</p>':'')+
+      (spec.length?'<div class="qv-spec">'+spec.map(function(s){return '<div><small>'+s[0]+'</small><b>'+esc(s[1])+'</b></div>'}).join('')+'</div>':'')+
+      (sib.length?'<div class="qv-more"><b>'+(p.br&&sib[0].br===p.br?'Ще з цієї лінійки':'Схоже')+'</b><div>'+sib.map(function(x){return '<button type="button" data-qv="'+x.id+'"><span style="--tint:'+(x.lq||'#e8a21a')+'"><img src="'+IMG[x.ph]+'" alt=""></span><span><b>'+esc(x.n)+'</b><small class="num">'+money(x.p)+(x.q>1?' · '+x.q+' × '+x.v+' л':'')+'</small></span></button>'}).join('')+'</div></div>':'')+
+      '<div class="qv-buy"><div class="qv-qty"><button type="button" data-qv-q="-1" aria-label="Менше">−</button><span class="num" id="qvN">1</span><button type="button" data-qv-q="1" aria-label="Більше">+</button></div>'+
+      '<button type="button" class="qv-add" data-qv-add'+(p.out?' disabled':'')+'>'+(p.out?'Немає в наявності':'Додати в кошик · <span class="num" id="qvS">'+money(p.p)+'</span>')+'</button></div>'+
+      '<p class="qv-note">По Україні Новою поштою 1–4 дні. По Умані безкоштовно при замовленні на сайті.</p></div>';
+    if(dir){qp.classList.remove('sl','sr');void qp.offsetWidth;qp.classList.add(dir>0?'sl':'sr')}
+    var i=qList.indexOf(qId);qv.classList.toggle('one',qList.length<2);
+  }
+  function show(id,from,list){qId=id;qList=list&&list.length?list:[id];qLast=from||document.activeElement;draw(0);
+    if(!qOpen){qOpen=true;qv.setAttribute('aria-hidden','false');behind(true);qv.classList.remove('out');void qv.offsetWidth;qv.classList.add('on')}
+    setTimeout(function(){var x=qp.querySelector('.qv-add');if(x)x.focus({preventScroll:true})},80)}
+  function hide(){if(!qOpen)return;qOpen=false;qv.classList.remove('on');qv.classList.add('out');
+    setTimeout(function(){if(!qOpen){qv.setAttribute('aria-hidden','true');qv.classList.remove('out')}},320);behind(false);if(qLast&&qLast.focus)qLast.focus({preventScroll:true})}
+  function step(d){if(qList.length<2)return;var i=qList.indexOf(qId);qId=qList[(i+d+qList.length)%qList.length];draw(d)}
+  function listFor(el){var box=el.closest('#grid,#shelf,.qv-p');if(!box||box.classList.contains('qv-p'))return qList;return $$('.card',box).map(function(c){return +c.dataset.id})}
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-add]'))return;
+    var o=e.target.closest('[data-qv]');if(o){e.preventDefault();show(+o.getAttribute('data-qv'),qOpen?qLast:o,listFor(o));return}
+    var c=e.target.closest('.card .tile');if(c){var card=c.closest('.card');show(+card.dataset.id,card.querySelector('.qv-open')||card,listFor(card));return}
+    if(!qOpen)return;
+    if(e.target.closest('[data-qv-close]')){hide();return}
+    var st_=e.target.closest('[data-qv-step]');if(st_){step(+st_.getAttribute('data-qv-step'));return}
+    var q=e.target.closest('[data-qv-q]');if(q){var p=prod(qId);qQty=Math.max(1,Math.min(99,qQty+(+q.getAttribute('data-qv-q'))));$('#qvN').textContent=qQty;var sEl=$('#qvS');if(sEl)sEl.textContent=money(p.p*qQty);return}
+    var a=e.target.closest('[data-qv-add]');if(a&&!a.disabled){for(var k=0;k<qQty;k++)addToCart(qId);fly(a);a.classList.add('ok');a.innerHTML='Додано ✓';setTimeout(hide,700)}
+  });
+  document.addEventListener('keydown',function(e){if(!qOpen)return;if(e.key==='Escape'){hide();return}
+    if(e.key==='ArrowRight'&&!/input|select|textarea/i.test(e.target.tagName)){step(1);return}if(e.key==='ArrowLeft'&&!/input|select|textarea/i.test(e.target.tagName)){step(-1);return}
+    if(e.key==='Tab'){var f=[].filter.call(qv.querySelectorAll('button:not([disabled]),[href]'),function(x){return x.offsetParent!==null});if(!f.length)return;var a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+  /* phone: swipe the sheet down to close */
+  var y0=null;qp.addEventListener('touchstart',function(e){var inf=qp.querySelector('.qv-info');y0=(inf&&inf.scrollTop>0)?null:e.touches[0].clientY},{passive:true});
+  qp.addEventListener('touchend',function(e){if(y0!==null&&e.changedTouches[0].clientY-y0>90&&innerWidth<=760)hide();y0=null},{passive:true});
 })();
 if(!document.documentElement.classList.contains('adult')){behind(true);$('#ageYes').focus()}
 })();
