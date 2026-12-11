@@ -305,7 +305,10 @@ MOTION_JS = r"""
     var i=qList.indexOf(qId);qv.classList.toggle('one',qList.length<2);
   }
   function show(id,from,list){qId=id;qList=list&&list.length?list:[id];qLast=from||document.activeElement;draw(0);
-    if(!qOpen){qOpen=true;qv.setAttribute('aria-hidden','false');behind(true);qv.classList.remove('out');void qv.offsetWidth;qv.classList.add('on')}
+    if(!qOpen){qOpen=true;qv.setAttribute('aria-hidden','false');behind(true);qv.classList.remove('out');
+      /* decode the big photo first, so the window does not stutter while it animates in */
+      var im=qp.querySelector('.qv-art img'),go=function(){if(qOpen){void qv.offsetWidth;qv.classList.add('on')}};
+      if(im&&im.decode)Promise.race([im.decode().catch(function(){}),new Promise(function(r){setTimeout(r,160)})]).then(go);else go()}
     setTimeout(function(){var x=qp.querySelector('.qv-add');if(x)x.focus({preventScroll:true})},80)}
   function hide(){if(!qOpen)return;qOpen=false;qv.classList.remove('on');qv.classList.add('out');
     setTimeout(function(){if(!qOpen){qv.setAttribute('aria-hidden','true');qv.classList.remove('out')}},320);behind(false);if(qLast&&qLast.focus)qLast.focus({preventScroll:true})}
@@ -328,6 +331,18 @@ MOTION_JS = r"""
   /* phone: swipe the sheet down to close */
   var y0=null;qp.addEventListener('touchstart',function(e){var inf=qp.querySelector('.qv-info');y0=(inf&&inf.scrollTop>0)?null:e.touches[0].clientY},{passive:true});
   qp.addEventListener('touchend',function(e){if(y0!==null&&e.changedTouches[0].clientY-y0>90&&innerWidth<=760)hide();y0=null},{passive:true});
+
+  /* ---------------- the cart survives a reload: saved by name + volume (ids follow list order and would drift) ---------------- */
+  var CK='up-cart-v1';
+  function save(){try{localStorage.setItem(CK,JSON.stringify(cart.map(function(l){
+    return l.custom?{x:l.custom,q:l.qty}:{n:l.p.n,v:l.p.v||'',c:l.p.c,u:U.indexOf(l.p)>-1?1:0,q:l.qty}})))}catch(e){}}
+  var dc=drawCart;drawCart=function(){dc.apply(this,arguments);save()};
+  try{var saved=JSON.parse(localStorage.getItem(CK)||'[]');
+    saved.forEach(function(it){
+      if(it.x){cart.push({key:'bb'+Math.random().toString(36).slice(2),custom:it.x,qty:it.q||1});return}
+      var L=it.u?U:P,p=L.filter(function(x){return x.n===it.n&&(x.v||'')===it.v&&x.c===it.c})[0];
+      if(p&&!p.out)cart.push({key:'p'+p.id,p:p,qty:Math.max(1,Math.min(99,it.q|0))})});
+    if(cart.length)drawCart()}catch(e){}
 })();
 """
 
