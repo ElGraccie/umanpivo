@@ -1821,10 +1821,14 @@ $('#ageNo').addEventListener('click',function(){$('#gateT').textContent='Виб�
     var o=document.createElement('div'),inner=document.createElement('div'),c=img.cloneNode(false);
     c.removeAttribute('loading');c.alt='';o.className='fly';o.style.left=r.left+'px';o.style.top=r.top+'px';o.style.width=r.width+'px';
     inner.appendChild(c);o.appendChild(inner);document.body.appendChild(o);
-    var dur=Math.min(950,520+Math.hypot(dx,dy)*.32),up=Math.min(dy,0)-90;
-    o.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d('+dx.toFixed(0)+'px,0,0)'}],{duration:dur,easing:'cubic-bezier(.35,0,.65,1)',fill:'forwards'});
-    inner.animate([{transform:'translate3d(0,0,0) scale(1) rotate(0)'},{transform:'translate3d(0,'+up.toFixed(0)+'px,0) scale(.8) rotate(-12deg)',offset:.38},{transform:'translate3d(0,'+dy.toFixed(0)+'px,0) scale(.16) rotate(-28deg)'}],
-      {duration:dur,easing:'cubic-bezier(.45,0,.75,1)',fill:'forwards'}).onfinish=function(){o.remove();land()};
+    /* a big picture (quick view) first shrinks to card size in place, then flies; the arc never leaves the screen */
+    var s0=Math.min(1,170/r.height),cy=r.top+r.height/2,ty=t.top+t.height/2,peak=Math.max(30,Math.min(cy,ty)-70)-cy,dur=s0<1?820:Math.min(900,560+Math.hypot(dx,dy)*.25);
+    o.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d(0,0,0)',offset:s0<1?.22:0},{transform:'translate3d('+dx.toFixed(0)+'px,0,0)'}],{duration:dur,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+    inner.animate([{transform:'translate3d(0,0,0) scale(1) rotate(0)'},
+      {transform:'translate3d(0,0,0) scale('+s0.toFixed(3)+') rotate(0)',offset:s0<1?.22:0},
+      {transform:'translate3d(0,'+peak.toFixed(0)+'px,0) scale('+(s0*.8).toFixed(3)+') rotate(-12deg)',offset:s0<1?.58:.42},
+      {transform:'translate3d(0,'+dy.toFixed(0)+'px,0) scale('+(s0*.16).toFixed(3)+') rotate(-26deg)'}],
+      {duration:dur,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'}).onfinish=function(){o.remove();land()};
   }
   var TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function tick(b){if(b.classList.contains('ok'))return;var h=b.innerHTML;b.classList.add('ok');b.innerHTML=TICK;setTimeout(function(){b.classList.remove('ok');b.innerHTML=h},1200)}
@@ -1880,7 +1884,7 @@ $('#ageNo').addEventListener('click',function(){$('#gateT').textContent='Виб�
     if(e.target.closest('[data-qv-close]')){hide();return}
     var st_=e.target.closest('[data-qv-step]');if(st_){step(+st_.getAttribute('data-qv-step'));return}
     var q=e.target.closest('[data-qv-q]');if(q){var p=prod(qId);qQty=Math.max(1,Math.min(99,qQty+(+q.getAttribute('data-qv-q'))));$('#qvN').textContent=qQty;var sEl=$('#qvS');if(sEl)sEl.textContent=money(p.p*qQty);return}
-    var a=e.target.closest('[data-qv-add]');if(a&&!a.disabled){for(var k=0;k<qQty;k++)addToCart(qId);fly(a);a.classList.add('ok');a.innerHTML='Додано ✓';setTimeout(hide,700)}
+    var a=e.target.closest('[data-qv-add]');if(a&&!a.disabled){for(var k=0;k<qQty;k++)addToCart(qId);fly(a);a.classList.add('ok');a.innerHTML='Додано ✓';setTimeout(hide,260)}
   });
   document.addEventListener('keydown',function(e){if(!qOpen)return;if(e.key==='Escape'){hide();return}
     if(e.key==='ArrowRight'&&!/input|select|textarea/i.test(e.target.tagName)){step(1);return}if(e.key==='ArrowLeft'&&!/input|select|textarea/i.test(e.target.tagName)){step(-1);return}
